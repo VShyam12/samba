@@ -1,0 +1,705 @@
+import React, { useState } from 'react';import React, { useState } from 'react';
+
+import { motion } from 'framer-motion';import { motion } from 'framer-motion';
+
+import { FaMicrophone, FaPlay, FaStopCircle, FaExchangeAlt, FaVolumeUp } from 'react-icons/fa';import { FaMicrophone, FaPlay, FaStopCircle, FaExchangeAlt, FaVolumeUp } from 'react-icons/fa';
+
+import { BsFileText, BsTextareaT } from 'react-icons/bs';import { BsFileText, BsTextareaT } from 'react-icons/bs';
+
+
+
+const App = () => {const App = () => {
+
+  const [inputText, setInputText] = useState('');  const [inputText, setInputText] = useState('');
+
+  const [outputText, setOutputText] = useState('');  const [outputText, setOutputText] = useState('');
+
+  const [sourceLanguage, setSourceLanguage] = useState('en');  const [sourceLanguage, setSourceLanguage] = useState('en');
+
+  const [targetLanguage, setTargetLanguage] = useState('es');  const [targetLanguage, setTargetLanguage] = useState('es');
+
+  const [isRecording, setIsRecording] = useState(false);  const [isRecording, setIsRecording] = useState(false);
+
+  const [mode, setMode] = useState('text'); // 'text', 'speech-to-text', 'text-to-speech'  const [mode, setMode] = useState('text'); // 'text', 'speech-to-text', 'text-to-speech'
+
+  const [isLoading, setIsLoading] = useState(false);  const [isLoading, setIsLoading] = useState(false);
+
+
+
+  const languages = [
+
+    { code: 'en', name: 'English' },  const languages = [  const languages = [
+
+    { code: 'es', name: 'Spanish' },
+
+    { code: 'fr', name: 'French' },    { code: 'en', name: 'English' },    { code: 'en', name: 'English' },
+
+    { code: 'de', name: 'German' },
+
+    { code: 'it', name: 'Italian' },    { code: 'es', name: 'Spanish' },    { code: 'es', name: 'Spanish' },
+
+    { code: 'pt', name: 'Portuguese' },
+
+    { code: 'ru', name: 'Russian' },    { code: 'fr', name: 'French' },    { code: 'fr', name: 'French' },
+
+    { code: 'zh', name: 'Chinese' },
+
+    { code: 'ja', name: 'Japanese' },    { code: 'de', name: 'German' },    { code: 'de', name: 'German' },
+
+    { code: 'ko', name: 'Korean' },
+
+    { code: 'ar', name: 'Arabic' },    { code: 'it', name: 'Italian' },    { code: 'it', name: 'Italian' },
+
+    { code: 'hi', name: 'Hindi' }
+
+  ];    { code: 'pt', name: 'Portuguese' },    { code: 'pt', name: 'Portuguese' },
+
+
+
+  const handleTranslate = async () => {    { code: 'ru', name: 'Russian' },    { code: 'ru', name: 'Russian' },
+
+    if (!inputText.trim()) return;
+
+        { code: 'zh', name: 'Chinese' },    { code: 'zh', name: 'Chinese' },
+
+    setIsLoading(true);
+
+    try {    { code: 'ja', name: 'Japanese' },    { code: 'ja', name: 'Japanese' },
+
+      const response = await fetch('http://localhost:5000/translate', {
+
+        method: 'POST',    { code: 'ko', name: 'Korean' },    { code: 'ko', name: 'Korean' },
+
+        headers: {
+
+          'Content-Type': 'application/json',    { code: 'ar', name: 'Arabic' },    { code: 'ar', name: 'Arabic' },
+
+        },
+
+        body: JSON.stringify({    { code: 'hi', name: 'Hindi' }    { code: 'hi', name: 'Hindi' }
+
+          text: inputText,
+
+          source_language: sourceLanguage,  ];  ];
+
+          target_language: targetLanguage,
+
+        }),
+
+      });
+
+        const handleTranslate = async () => {  const handleTranslate = async () => {
+
+      const data = await response.json();
+
+      setOutputText(data.translated_text);    if (!inputText.trim()) return;    if (!inputText.trim()) return;
+
+    } catch (error) {
+
+      console.error('Translation error:', error);        
+
+    } finally {
+
+      setIsLoading(false);    setIsLoading(true);    setIsLoading(true);
+
+    }
+
+  };    try {    try {
+
+
+
+  const handleSpeechToText = () => {      const response = await fetch('http://localhost:5000/translate', {      const response = await fetch('http://localhost:5000/translate', {
+
+    if ('webkitSpeechRecognition' in window) {
+
+      const recognition = new window.webkitSpeechRecognition();        method: 'POST',        method: 'POST',
+
+      recognition.lang = sourceLanguage;
+
+      recognition.continuous = false;        headers: {        headers: {
+
+      recognition.interimResults = false;
+
+          'Content-Type': 'application/json',          'Content-Type': 'application/json',
+
+      recognition.onstart = () => {
+
+        setIsRecording(true);        },        },
+
+      };
+
+        body: JSON.stringify({        body: JSON.stringify({
+
+      recognition.onresult = (event) => {
+
+        const transcript = event.results[0][0].transcript;          text: inputText,          text: inputText,
+
+        setInputText(transcript);
+
+        setIsRecording(false);          source_language: sourceLanguage,          source_language: sourceLanguage,
+
+      };
+
+          target_language: targetLanguage,          target_language: targetLanguage,
+
+      recognition.onerror = (event) => {
+
+        console.error('Speech recognition error:', event.error);        }),        }),
+
+        setIsRecording(false);
+
+      };      });      });
+
+
+
+      recognition.onend = () => {            
+
+        setIsRecording(false);
+
+      };      const data = await response.json();      const data = await response.json();
+
+
+
+      recognition.start();      setOutputText(data.translated_text);      setOutputText(data.translated_text);
+
+    } else {
+
+      alert('Speech recognition is not supported in your browser.');    } catch (error) {    } catch (error) {
+
+    }
+
+  };      console.error('Translation error:', error);      console.error('Translation error:', error);
+
+
+
+  const handleTextToSpeech = (text, language) => {    } finally {    } finally {
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = language;      setIsLoading(false);      setIsLoading(false);
+
+    window.speechSynthesis.speak(utterance);
+
+  };    }    }
+
+
+
+  const swapLanguages = () => {  };  };
+
+    setSourceLanguage(targetLanguage);
+
+    setTargetLanguage(sourceLanguage);
+
+    setInputText(outputText);
+
+    setOutputText(inputText);  const handleSpeechToText = () => {  const handleSpeechToText = () => {
+
+  };
+
+    if ('webkitSpeechRecognition' in window) {    if ('webkitSpeechRecognition' in window) {
+
+  return (
+
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 text-white p-4 md:p-8">      const recognition = new window.webkitSpeechRecognition();      const recognition = new window.webkitSpeechRecognition();
+
+      <div className="max-w-6xl mx-auto">
+
+        <motion.h1       recognition.lang = sourceLanguage;      recognition.lang = sourceLanguage;
+
+          className="text-4xl md:text-5xl font-bold text-center mb-8 font-display"
+
+          initial={{ opacity: 0, y: -20 }}      recognition.continuous = false;      recognition.continuous = false;
+
+          animate={{ opacity: 1, y: 0 }}
+
+          transition={{ duration: 0.5 }}      recognition.interimResults = false;      recognition.interimResults = false;
+
+        >
+
+          Universal Translator
+
+        </motion.h1>
+
+      recognition.onstart = () => {      recognition.onstart = () => {
+
+        {/* Mode Selection */}
+
+        <div className="flex justify-center gap-4 mb-8">        setIsRecording(true);        setIsRecording(true);
+
+          <motion.button
+
+            whileHover={{ scale: 1.05 }}      };      };
+
+            whileTap={{ scale: 0.95 }}
+
+            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text' ? 'bg-blue-600' : 'bg-gray-700'}`}
+
+            onClick={() => setMode('text')}
+
+          >      recognition.onresult = (event) => {      recognition.onresult = (event) => {
+
+            <BsTextareaT /> Text
+
+          </motion.button>        const transcript = event.results[0][0].transcript;        const transcript = event.results[0][0].transcript;
+
+          <motion.button
+
+            whileHover={{ scale: 1.05 }}        setInputText(transcript);        setInputText(transcript);
+
+            whileTap={{ scale: 0.95 }}
+
+            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'speech-to-text' ? 'bg-blue-600' : 'bg-gray-700'}`}        setIsRecording(false);        setIsRecording(false);
+
+            onClick={() => setMode('speech-to-text')}
+
+          >      };      };
+
+            <FaMicrophone /> Speech to Text
+
+          </motion.button>
+
+          <motion.button
+
+            whileHover={{ scale: 1.05 }}      recognition.onerror = (event) => {      recognition.onerror = (event) => {
+
+            whileTap={{ scale: 0.95 }}
+
+            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text-to-speech' ? 'bg-blue-600' : 'bg-gray-700'}`}        console.error('Speech recognition error:', event.error);        console.error('Speech recognition error:', event.error);
+
+            onClick={() => setMode('text-to-speech')}
+
+          >        setIsRecording(false);        setIsRecording(false);
+
+            <FaVolumeUp /> Text to Speech
+
+          </motion.button>      };      };
+
+        </div>
+
+
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          {/* Source */}      recognition.onend = () => {      recognition.onend = () => {
+
+          <motion.div
+
+            className="space-y-4"        setIsRecording(false);        setIsRecording(false);
+
+            initial={{ opacity: 0, x: -20 }}
+
+            animate={{ opacity: 1, x: 0 }}      };      };
+
+            transition={{ duration: 0.5 }}
+
+          >
+
+            <div className="flex justify-between items-center">
+
+              <select      recognition.start();      recognition.start();
+
+                value={sourceLanguage}
+
+                onChange={(e) => setSourceLanguage(e.target.value)}    } else {    } else {
+
+                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"
+
+              >      alert('Speech recognition is not supported in your browser.');      alert('Speech recognition is not supported in your browser.');
+
+                {languages.map(lang => (
+
+                  <option key={lang.code} value={lang.code}>{lang.name}</option>    }    }
+
+                ))}
+
+              </select>  };  };
+
+              {mode === 'speech-to-text' && (
+
+                <motion.button
+
+                  whileHover={{ scale: 1.1 }}
+
+                  whileTap={{ scale: 0.9 }}  const handleTextToSpeech = (text, language) => {  const handleTextToSpeech = (text, language) => {
+
+                  className={`p-3 rounded-full ${isRecording ? 'bg-red-600' : 'bg-blue-600'}`}
+
+                  onClick={handleSpeechToText}    const utterance = new SpeechSynthesisUtterance(text);    const utterance = new SpeechSynthesisUtterance(text);
+
+                >
+
+                  {isRecording ? <FaStopCircle /> : <FaMicrophone />}    utterance.lang = language;    utterance.lang = language;
+
+                </motion.button>
+
+              )}    window.speechSynthesis.speak(utterance);    window.speechSynthesis.speak(utterance);
+
+            </div>
+
+            <textarea  };  };
+
+              value={inputText}
+
+              onChange={(e) => setInputText(e.target.value)}
+
+              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4 outline-none focus:ring-2 focus:ring-blue-500"
+
+              placeholder="Enter text to translate..."  const swapLanguages = () => {  const swapLanguages = () => {
+
+            />
+
+          </motion.div>    setSourceLanguage(targetLanguage);    setSourceLanguage(targetLanguage);
+
+
+
+          {/* Swap Button */}    setTargetLanguage(sourceLanguage);    setTargetLanguage(sourceLanguage);
+
+          <motion.button
+
+            className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 md:block hidden"    setInputText(outputText);    setInputText(outputText);
+
+            whileHover={{ scale: 1.2, rotate: 180 }}
+
+            whileTap={{ scale: 0.8 }}    setOutputText(inputText);    setOutputText(inputText);
+
+            onClick={swapLanguages}
+
+          >  };  };
+
+            <FaExchangeAlt className="text-2xl text-blue-400" />
+
+          </motion.button>
+
+
+
+          {/* Target */}  return (  return (
+
+          <motion.div
+
+            className="space-y-4"    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 text-white p-4 md:p-8">    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 text-white p-4 md:p-8">
+
+            initial={{ opacity: 0, x: 20 }}
+
+            animate={{ opacity: 1, x: 0 }}      <div className="max-w-6xl mx-auto">      <div className="max-w-6xl mx-auto">
+
+            transition={{ duration: 0.5 }}
+
+          >        <motion.h1         <motion.h1 
+
+            <div className="flex justify-between items-center">
+
+              <select          className="text-4xl md:text-5xl font-bold text-center mb-8 font-display"          className="text-4xl md:text-5xl font-bold text-center mb-8 font-display"
+
+                value={targetLanguage}
+
+                onChange={(e) => setTargetLanguage(e.target.value)}          initial={{ opacity: 0, y: -20 }}          initial={{ opacity: 0, y: -20 }}
+
+                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"
+
+              >          animate={{ opacity: 1, y: 0 }}          animate={{ opacity: 1, y: 0 }}
+
+                {languages.map(lang => (
+
+                  <option key={lang.code} value={lang.code}>{lang.name}</option>          transition={{ duration: 0.5 }}          transition={{ duration: 0.5 }}
+
+                ))}
+
+              </select>        >        >
+
+              {mode === 'text-to-speech' && outputText && (
+
+                <motion.button          Universal Translator          Universal Translator
+
+                  whileHover={{ scale: 1.1 }}
+
+                  whileTap={{ scale: 0.9 }}        </motion.h1>        </motion.h1>
+
+                  className="p-3 rounded-full bg-blue-600"
+
+                  onClick={() => handleTextToSpeech(outputText, targetLanguage)}
+
+                >
+
+                  <FaPlay />        {/* Mode Selection */}        {/* Mode Selection */}
+
+                </motion.button>
+
+              )}        <div className="flex justify-center gap-4 mb-8">        <div className="flex justify-center gap-4 mb-8">
+
+            </div>
+
+            <textarea          <motion.button          <motion.button
+
+              value={outputText}
+
+              readOnly            whileHover={{ scale: 1.05 }}            whileHover={{ scale: 1.05 }}
+
+              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4"
+
+              placeholder="Translation will appear here..."            whileTap={{ scale: 0.95 }}            whileTap={{ scale: 0.95 }}
+
+            />
+
+          </motion.div>            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text' ? 'bg-blue-600' : 'bg-gray-700'}`}            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text' ? 'bg-blue-600' : 'bg-gray-700'}`}
+
+        </div>
+
+            onClick={() => setMode('text')}            onClick={() => setMode('text')}
+
+        {/* Translate Button */}
+
+        <motion.button          >          >
+
+          className="mt-8 px-8 py-3 bg-blue-600 rounded-lg font-semibold w-full md:w-auto mx-auto block"
+
+          whileHover={{ scale: 1.05 }}            <BsTextareaT /> Text            <BsTextareaT /> Text
+
+          whileTap={{ scale: 0.95 }}
+
+          onClick={handleTranslate}          </motion.button>          </motion.button>
+
+          disabled={isLoading || !inputText.trim()}
+
+        >          <motion.button          <motion.button
+
+          {isLoading ? 'Translating...' : 'Translate'}
+
+        </motion.button>            whileHover={{ scale: 1.05 }}            whileHover={{ scale: 1.05 }}
+
+      </div>
+
+    </div>            whileTap={{ scale: 0.95 }}            whileTap={{ scale: 0.95 }}
+
+  );
+
+};            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'speech-to-text' ? 'bg-blue-600' : 'bg-gray-700'}`}            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'speech-to-text' ? 'bg-blue-600' : 'bg-gray-700'}`}
+
+
+
+export default App;            onClick={() => setMode('speech-to-text')}            onClick={() => setMode('speech-to-text')}
+
+          >          >
+
+            <FaMicrophone /> Speech to Text            <FaMicrophone /> Speech to Text
+
+          </motion.button>          </motion.button>
+
+          <motion.button          <motion.button
+
+            whileHover={{ scale: 1.05 }}            whileHover={{ scale: 1.05 }}
+
+            whileTap={{ scale: 0.95 }}            whileTap={{ scale: 0.95 }}
+
+            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text-to-speech' ? 'bg-blue-600' : 'bg-gray-700'}`}            className={`p-3 rounded-lg flex items-center gap-2 ${mode === 'text-to-speech' ? 'bg-blue-600' : 'bg-gray-700'}`}
+
+            onClick={() => setMode('text-to-speech')}            onClick={() => setMode('text-to-speech')}
+
+          >          >
+
+            <FaVolumeUp /> Text to Speech            <FaVolumeUp /> Text to Speech
+
+          </motion.button>          </motion.button>
+
+        </div>        </div>
+
+
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          {/* Source */}          {/* Source */}
+
+          <motion.div          <motion.div
+
+            className="space-y-4"            className="space-y-4"
+
+            initial={{ opacity: 0, x: -20 }}            initial={{ opacity: 0, x: -20 }}
+
+            animate={{ opacity: 1, x: 0 }}            animate={{ opacity: 1, x: 0 }}
+
+            transition={{ duration: 0.5 }}            transition={{ duration: 0.5 }}
+
+          >          >
+
+            <div className="flex justify-between items-center">            <div className="flex justify-between items-center">
+
+              <select              <select
+
+                value={sourceLanguage}                value={sourceLanguage}
+
+                onChange={(e) => setSourceLanguage(e.target.value)}                onChange={(e) => setSourceLanguage(e.target.value)}
+
+                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"
+
+              >              >
+
+                {languages.map(lang => (                {languages.map(lang => (
+
+                  <option key={lang.code} value={lang.code}>{lang.name}</option>                  <option key={lang.code} value={lang.code}>{lang.name}</option>
+
+                ))}                ))}
+
+              </select>              </select>
+
+              {mode === 'speech-to-text' && (              {mode === 'speech-to-text' && (
+
+                <motion.button                <motion.button
+
+                  whileHover={{ scale: 1.1 }}                  whileHover={{ scale: 1.1 }}
+
+                  whileTap={{ scale: 0.9 }}                  whileTap={{ scale: 0.9 }}
+
+                  className={`p-3 rounded-full ${isRecording ? 'bg-red-600' : 'bg-blue-600'}`}                  className={`p-3 rounded-full ${isRecording ? 'bg-red-600' : 'bg-blue-600'}`}
+
+                  onClick={handleSpeechToText}                  onClick={handleSpeechToText}
+
+                >                >
+
+                  {isRecording ? <FaStopCircle /> : <FaMicrophone />}                  {isRecording ? <FaStopCircle /> : <FaMicrophone />}
+
+                </motion.button>                </motion.button>
+
+              )}              )}
+
+            </div>            </div>
+
+            <textarea            <textarea
+
+              value={inputText}              value={inputText}
+
+              onChange={(e) => setInputText(e.target.value)}              onChange={(e) => setInputText(e.target.value)}
+
+              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4 outline-none focus:ring-2 focus:ring-blue-500"              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4 outline-none focus:ring-2 focus:ring-blue-500"
+
+              placeholder="Enter text to translate..."              placeholder="Enter text to translate..."
+
+            />            />
+
+          </motion.div>          </motion.div>
+
+
+
+          {/* Swap Button */}          {/* Swap Button */}
+
+          <motion.button          <motion.button
+
+            className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 md:block hidden"            className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 md:block hidden"
+
+            whileHover={{ scale: 1.2, rotate: 180 }}            whileHover={{ scale: 1.2, rotate: 180 }}
+
+            whileTap={{ scale: 0.8 }}            whileTap={{ scale: 0.8 }}
+
+            onClick={swapLanguages}            onClick={swapLanguages}
+
+          >          >
+
+            <FaExchangeAlt className="text-2xl text-blue-400" />            <FaExchangeAlt className="text-2xl text-blue-400" />
+
+          </motion.button>          </motion.button>
+
+
+
+          {/* Target */}          {/* Target */}
+
+          <motion.div          <motion.div
+
+            className="space-y-4"            className="space-y-4"
+
+            initial={{ opacity: 0, x: 20 }}            initial={{ opacity: 0, x: 20 }}
+
+            animate={{ opacity: 1, x: 0 }}            animate={{ opacity: 1, x: 0 }}
+
+            transition={{ duration: 0.5 }}            transition={{ duration: 0.5 }}
+
+          >          >
+
+            <div className="flex justify-between items-center">            <div className="flex justify-between items-center">
+
+              <select              <select
+
+                value={targetLanguage}                value={targetLanguage}
+
+                onChange={(e) => setTargetLanguage(e.target.value)}                onChange={(e) => setTargetLanguage(e.target.value)}
+
+                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"                className="bg-gray-700 rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"
+
+              >              >
+
+                {languages.map(lang => (                {languages.map(lang => (
+
+                  <option key={lang.code} value={lang.code}>{lang.name}</option>                  <option key={lang.code} value={lang.code}>{lang.name}</option>
+
+                ))}                ))}
+
+              </select>              </select>
+
+              {mode === 'text-to-speech' && outputText && (              {mode === 'text-to-speech' && outputText && (
+
+                <motion.button                <motion.button
+
+                  whileHover={{ scale: 1.1 }}                  whileHover={{ scale: 1.1 }}
+
+                  whileTap={{ scale: 0.9 }}                  whileTap={{ scale: 0.9 }}
+
+                  className="p-3 rounded-full bg-blue-600"                  className="p-3 rounded-full bg-blue-600"
+
+                  onClick={() => handleTextToSpeech(outputText, targetLanguage)}                  onClick={() => handleTextToSpeech(outputText, targetLanguage)}
+
+                >                >
+
+                  <FaPlay />                  <FaPlay />
+
+                </motion.button>                </motion.button>
+
+              )}              )}
+
+            </div>            </div>
+
+            <textarea            <textarea
+
+              value={outputText}              value={outputText}
+
+              readOnly              readOnly
+
+              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4"              className="w-full h-48 bg-gray-800/50 backdrop-blur rounded-lg p-4"
+
+              placeholder="Translation will appear here..."              placeholder="Translation will appear here..."
+
+            />            />
+
+          </motion.div>          </motion.div>
+
+        </div>        </div>
+
+
+
+        {/* Translate Button */}        {/* Translate Button */}
+
+        <motion.button        <motion.button
+
+          className="mt-8 px-8 py-3 bg-blue-600 rounded-lg font-semibold w-full md:w-auto mx-auto block"          className="mt-8 px-8 py-3 bg-blue-600 rounded-lg font-semibold w-full md:w-auto mx-auto block"
+
+          whileHover={{ scale: 1.05 }}          whileHover={{ scale: 1.05 }}
+
+          whileTap={{ scale: 0.95 }}          whileTap={{ scale: 0.95 }}
+
+          onClick={handleTranslate}          onClick={handleTranslate}
+
+          disabled={isLoading || !inputText.trim()}          disabled={isLoading || !inputText.trim()}
+
+        >        >
+
+          {isLoading ? 'Translating...' : 'Translate'}          {isLoading ? 'Translating...' : 'Translate'}
+
+        </motion.button>        </motion.button>
+
+      </div>      </div>
+
+    </div>    </div>
+
+  );  );
+
+}}
+
+
+
+export default App;export default App;
